@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KBS Restaurant</title>
+    <style>
+        /* Basic Styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        nav {
+            background-color: #333;
+            padding: 10px 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+        }
+
+        #content {
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .table-buttons button {
+            margin: 10px;
+            padding: 10px;
+            background-color: green;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-buttons button.active {
+            background-color: orange;
+        }
+
+        .table-buttons button:hover {
+            opacity: 0.8;
+        }
+
+        #menu-items {
+            margin: 20px 0;
+        }
+
+        #menu-items div {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-item input {
+            width: 50px;
+            padding: 5px;
+        }
+
+        #qr-code {
+            display: none;
+            margin-top: 20px;
+        }
+
+        #qr-code img {
+            max-width: 150px;
+        }
+
+        /* Table Status Display */
+        .table-status {
+            font-size: 14px;
+            color: white;
+            margin-top: 10px;
+        }
+
+        /* Bill Section */
+        .bill-container {
+            margin-top: 20px;
+        }
+
+        .bill-container table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .bill-container table, .bill-container th, .bill-container td {
+            border: 1px solid #ddd;
+        }
+
+        .bill-container th, .bill-container td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .bill-total {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="logo">
+            <h1>KBS</h1>
+        </div>
+        <ul>
+            <li><a href="#" onclick="showHome()">Home</a></li>
+            <li><a href="#" onclick="showTables()">Tables</a></li>
+            <li><a href="#" onclick="showItems('curries')">Curries</a></li>
+            <li><a href="#" onclick="showItems('starters')">Starters</a></li>
+            <li><a href="#" onclick="showItems('biryani')">Biryani</a></li>
+            <li><a href="#" onclick="showItems('common')">Common</a></li>
+            <li><input type="text" id="search-bar" placeholder="Search..." onkeyup="searchItems()"></li>
+        </ul>
+    </nav>
+
+    <!-- Content Area -->
+    <div id="content">
+        <!-- Home -->
+        <div id="home" class="page">
+            <h2>Welcome to KBS Restaurant!</h2>
+            <p>Enjoy your meal, your way!</p>
+        </div>
+
+        <!-- Tables Section -->
+        <div id="tables" class="page">
+            <h2>Available Tables</h2>
+            <div class="table-buttons">
+                <button id="table-1" onclick="openTable(1)">Table 1</button>
+                <button id="table-2" onclick="openTable(2)">Table 2</button>
+                <button id="table-3" onclick="openTable(3)">Table 3</button>
+                <button id="table-4" onclick="openTable(4)">Table 4</button>
+                <button id="table-5" onclick="openTable(5)">Table 5</button>
+                <button id="table-6" onclick="openTable(6)">Table 6</button>
+                <button id="table-7" onclick="openTable(7)">Table 7</button>
+                <button id="table-8" onclick="openTable(8)">Table 8</button>
+            </div>
+
+            <div id="table-status" class="table-status">
+                <!-- Table status will be dynamically updated here -->
+            </div>
+        </div>
+
+        <!-- Item Selection for Each Category -->
+        <div id="order-section" class="page" style="display:none;">
+            <h2 id="table-title">Table 1 Menu</h2>
+            <div class="menu" id="menu-items">
+                <!-- Items will be dynamically added here -->
+            </div>
+            <button onclick="showBill()">Generate Bill</button>
+            <button onclick="payBill()">Pay Bill</button>
+            <div id="qr-code">
+                <h3>QR Code for Payment</h3>
+                <img id="payment-qr" src="" alt="QR Code">
+            </div>
+        </div>
+
+        <!-- Invoice Bill Section -->
+        <div id="invoice-section" class="page">
+            <div class="bill-container">
+                <h3>Invoice for Table <span id="invoice-table-number"></span></h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoice-items">
+                        <!-- Itemized list will be inserted here -->
+                    </tbody>
+                </table>
+                <div class="bill-total">
+                    Total: $<span id="invoice-total">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let tables = {
+            1: { items: [], total: 0 },
+            2: { items: [], total: 0 },
+            3: { items: [], total: 0 },
+            4: { items: [], total: 0 },
+            5: { items: [], total: 0 },
+            6: { items: [], total: 0 },
+            7: { items: [], total: 0 },
+            8: { items: [], total: 0 }
+        };
+
+        let categories = {
+            curries: [
+                { id: 1, name: "Chicken Curry", price: 10, type: "Non-Veg" },
+                { id: 2, name: "Paneer Curry", price: 8, type: "Veg" }
+            ],
+            starters: [
+                { id: 3, name: "Chicken Wings", price: 5, type: "Non-Veg" },
+                { id: 4, name: "Veg Pakora", price: 4, type: "Veg" }
+            ],
+            biryani: [
+                { id: 5, name: "Chicken Biryani", price: 12, type: "Non-Veg" },
+                { id: 6, name: "Veg Biryani", price: 10, type: "Veg" }
+            ],
+            common: [
+                { id: 7, name: "Water Bottle", price: 1, type: "Common" },
+                { id: 8, name: "Soda", price: 2, type: "Common" }
+            ]
+        };
+
+        let currentTable = null;
+        let currentCategory = null;
+
+        // Show Pages
+        function showHome() {
+            hidePages();
+            document.getElementById("home").style.display = "block";
+        }
+
+        function showTables() {
+            hidePages();
+            document.getElementById("tables").style.display = "block";
+            updateTableStatus();  // Display table status with items and price
+        }
+
+        function showItems(category) {
+            currentCategory = category;
+            hidePages();
+            document.getElementById("table-title").innerText = `${category.charAt(0).toUpperCase() + category.slice(1)} Menu`;
+
+            let itemsToDisplay = categories[category];
+            document.getElementById("menu-items").innerHTML = itemsToDisplay.map(item =>
+                `<div>
+                    <span>${item.name} (${item.type}) - $${item.price}</span>
+                    <button onclick="addItem(${item.id})">Add</button>
+                </div>`
+            ).join('');
+
+            document.getElementById("order-section").style.display = "block";
+        }
+
+        function hidePages() {
+            let pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.style.display = "none");
+        }
+
+        // Open Table and Change Table Status Color
+        function openTable(tableNumber) {
+            currentTable = tableNumber;
+            let tableButton = document.getElementById(`table-${tableNumber}`);
+            tableButton.classList.add("active"); // Change to orange for active
+            showItems(currentCategory);
+        }
+
+        // Add Item to Table Order
+        function addItem(itemId) {
+            let item = categories[currentCategory].find(i => i.id === itemId);
+            let quantity = prompt(`How many ${item.name} would you like to order?`, 1);
+            if (quantity && quantity > 0) {
+                tables[currentTable].items.push({ ...item, quantity: parseInt(quantity) });
+                tables[currentTable].total += item.price * parseInt(quantity);
+                alert(`${quantity} x ${item.name} added to Table ${currentTable}`);
+                updateOrder();
+                updateTableStatus();  // Update table status with items and total
+            }
+        }
+
+        // Update Order Display
+        function updateOrder() {
+            let orderHtml = tables[currentTable].items.map((orderItem, index) => {
+                return `
+                    <div class="order-item">
+                        <span>${orderItem.name} - $${orderItem.price} x ${orderItem.quantity}</span>
+                        <button onclick="removeItem(${index})">Remove</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById("menu-items").innerHTML = orderHtml;
+        }
+
+        // Remove Item from Order
+        function removeItem(index) {
+            let item = tables[currentTable].items[index];
+            tables[currentTable].total -= item.price * item.quantity;
+            tables[currentTable].items.splice(index, 1);
+            updateOrder();
+            updateTableStatus();  // Update table status with items and total
+        }
+
+        // Generate Invoice Bill for the Table
+        function showBill() {
+            let tableItems = tables[currentTable].items;
+            let totalBill = tables[currentTable].total;
+
+            // Populate the invoice
+            document.getElementById("invoice-table-number").innerText = currentTable;
+            document.getElementById("invoice-items").innerHTML = tableItems.map(item =>
+                `<tr>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${item.price}</td>
+                    <td>$${item.price * item.quantity}</td>
+                </tr>`
+            ).join('');
+
+            document.getElementById("invoice-total").innerText = totalBill;
+
+            hidePages();
+            document.getElementById("invoice-section").style.display = "block";
+        }
+
+        // Pay the Bill
+        function payBill() {
+            let totalBill = tables[currentTable].total;
+            alert(`Payment of $${totalBill} has been made.`);
+            generateQRCode(totalBill);
+            tables[currentTable] = { items: [], total: 0 }; // Clear the table order after payment
+            document.getElementById(`table-${currentTable}`).classList.remove("active"); // Reset table color
+            updateTableStatus();  // Update table status with empty table info
+            showHome();
+        }
+
+        // Generate QR Code for Payment
+        function generateQRCode(amount) {
+            let qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?data=Payment%20for%20${amount}%20USD&size=150x150`;
+            document.getElementById("payment-qr").src = qrCodeUrl;
+            document.getElementById("qr-code").style.display = "block";
+        }
+
+        // Update the Table Status Section with item count and total bill
+        function updateTableStatus() {
+            let statusHtml = "";
+            for (let i = 1; i <= 8; i++) {
+                let table = tables[i];
+                if (table.items.length > 0) {
+                    statusHtml += `
+                        <div>Table ${i}: 
+                            <span style="color:orange">Booked</span> | 
+                            Items: ${table.items.length} | 
+                            Total: $${table.total}
+                        </div>
+                    `;
+                } else {
+                    statusHtml += `
+                        <div>Table ${i}: 
+                            <span style="color:green">Empty</span>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById("table-status").innerHTML = statusHtml;
+        }
+
+        // Search Items
+        function searchItems() {
+            let searchText = document.getElementById('search-bar').value.toLowerCase();
+            let filteredItems = categories[currentCategory].filter(item =>
+                item.name.toLowerCase().includes(searchText)
+            );
+            document.getElementById("menu-items").innerHTML = filteredItems.map(item =>
+                `<div>
+                    <span>${item.name} (${item.type}) - $${item.price}</span>
+                    <button onclick="addItem(${item.id})">Add</button>
+                </div>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>
